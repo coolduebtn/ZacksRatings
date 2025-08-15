@@ -27,11 +27,15 @@ try:
     from flask_limiter import Limiter
     from flask_limiter.util import get_remote_address
     
-    limiter = Limiter(
-        app,
-        key_func=get_remote_address,
-        default_limits=["200 per day", "50 per hour"] if os.getenv('RATE_LIMIT_ENABLED') == 'True' else None
-    )
+    # Only enable rate limiting if explicitly requested
+    if os.getenv('RATE_LIMIT_ENABLED') == 'True':
+        limiter = Limiter(
+            key_func=get_remote_address,
+            default_limits=["200 per day", "50 per hour"]
+        )
+        limiter.init_app(app)
+    else:
+        limiter = None
 except ImportError:
     limiter = None
 
